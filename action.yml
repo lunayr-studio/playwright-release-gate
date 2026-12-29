@@ -8,6 +8,10 @@ inputs:
     description: "Set to 'true' to skip internal link crawling"
     required: false
     default: "false"
+  skip_checks:
+    description: "Comma-separated checks to skip (seo,layout,a11y,links)"
+    required: false
+    default: ""
 runs:
   using: "composite"
   steps:
@@ -27,6 +31,9 @@ runs:
       run: |
         EXTRA_FLAGS=""
         if [ "${{ inputs.skip_links }}" = "true" ]; then
-          EXTRA_FLAGS="--skip-links"
+          EXTRA_FLAGS="$EXTRA_FLAGS --skip-links"
+        fi
+        if [ -n "${{ inputs.skip_checks }}" ]; then
+          EXTRA_FLAGS="$EXTRA_FLAGS --skip-checks ${{ inputs.skip_checks }}"
         fi
         node "${{ github.action_path }}/dist/src/cli.js" --url "${{ inputs.url }}" $EXTRA_FLAGS

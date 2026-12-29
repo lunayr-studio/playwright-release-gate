@@ -1,3 +1,5 @@
+export type CheckCategory = "seo" | "layout" | "a11y" | "links";
+
 export interface ViewportSpec {
   name: string;
   width: number;
@@ -7,7 +9,7 @@ export interface ViewportSpec {
 export type IssueSeverity = "error" | "warning";
 
 export interface CheckIssue {
-  category: "seo" | "layout" | "a11y" | "links";
+  category: CheckCategory;
   severity: IssueSeverity;
   viewport: string;
   message: string;
@@ -17,6 +19,7 @@ export interface GateOptions {
   url: string;
   viewports?: ViewportSpec[];
   skipLinks?: boolean;
+  skipChecks?: CheckCategory[];
   timeoutMs?: number;
 }
 

@@ -3,7 +3,7 @@ import { checkA11y } from "./checks/a11y.js";
 import { checkLayout } from "./checks/layout.js";
 import { checkInternalLinks } from "./checks/links.js";
 import { checkSeo } from "./checks/seo.js";
-import type { CheckIssue, GateOptions, GateResult, ViewportSpec } from "./types.js";
+import type { CheckCategory, CheckIssue, GateOptions, GateResult, ViewportSpec } from "./types.js";
 
 export const DEFAULT_VIEWPORTS: ViewportSpec[] = [
   { name: "desktop", width: 1440, height: 900 },
@@ -14,8 +14,12 @@ export const DEFAULT_VIEWPORTS: ViewportSpec[] = [
 export async function runReleaseGate(options: GateOptions): Promise<GateResult> {
   const viewports = options.viewports ?? DEFAULT_VIEWPORTS;
   const timeoutMs = options.timeoutMs ?? 20000;
-  const issues: CheckIssue[] = [];
+  const skipped = new Set<CheckCategory>(options.skipChecks ?? []);
+  if (options.skipLinks) {
+    skipped.add("links");
+  }
 
+  const issues: CheckIssue[] = [];
   const browser = await chromium.launch({ headless: true });
   try {
     for (let i = 0; i < viewports.length; i += 1) {
@@ -34,12 +38,18 @@ export async function runReleaseGate(options: GateOptions): Promise<GateResult> 
           continue;
         }
 
-        issues.push(...(await checkLayout(page, vp.name)));
+        if (!skipped.has("layout")) {
+          issues.push(...(await checkLayout(page, vp.name)));
+        }
 
         if (i === 0) {
-          issues.push(...(await checkSeo(page, vp.name)));
-          issues.push(...(await checkA11y(page, vp.name)));
-          if (!options.skipLinks) {
+          if (!skipped.has("seo")) {
+            issues.push(...(await checkSeo(page, vp.name)));
+          }
+          if (!skipped.has("a11y")) {
+            issues.push(...(await checkA11y(page, vp.name)));
+          }
+          if (!skipped.has("links")) {
             issues.push(...(await checkInternalLinks(page, options.url, vp.name)));
           }
         }
