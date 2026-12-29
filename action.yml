@@ -1,5 +1,8 @@
 name: "Playwright Release Gate"
 description: "Run automated layout, link, SEO, and accessibility checks across desktop and mobile viewports."
+branding:
+  icon: "shield"
+  color: "green"
 inputs:
   url:
     description: "Target URL to verify"
