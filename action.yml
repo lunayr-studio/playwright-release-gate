@@ -1,0 +1,32 @@
+name: "Playwright Release Gate"
+description: "Run automated layout, link, SEO, and accessibility checks across desktop and mobile viewports."
+inputs:
+  url:
+    description: "Target URL to verify"
+    required: true
+  skip_links:
+    description: "Set to 'true' to skip internal link crawling"
+    required: false
+    default: "false"
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+    - name: Install and build gate
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci
+        npx playwright install chromium --with-deps
+        npm run build
+    - name: Run Release Gate
+      shell: bash
+      run: |
+        EXTRA_FLAGS=""
+        if [ "${{ inputs.skip_links }}" = "true" ]; then
+          EXTRA_FLAGS="--skip-links"
+        fi
+        node "${{ github.action_path }}/dist/src/cli.js" --url "${{ inputs.url }}" $EXTRA_FLAGS

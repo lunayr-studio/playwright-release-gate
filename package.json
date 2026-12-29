@@ -1,0 +1,31 @@
+{
+  "name": "playwright-release-gate",
+  "version": "1.0.0",
+  "description": "Pre-deploy Playwright CI gate for visual layout, internal links, SEO/OpenGraph, and accessibility checks.",
+  "type": "module",
+  "main": "./dist/src/runner.js",
+  "bin": {
+    "playwright-release-gate": "./dist/src/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc && node --test dist/tests/gate.test.js"
+  },
+  "keywords": [
+    "playwright",
+    "ci",
+    "github-action",
+    "seo",
+    "accessibility",
+    "visual-regression"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "^1.52.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
