@@ -4,6 +4,18 @@ Pre-deploy Playwright CI gate for catching **layout overlaps**, **horizontal ove
 
 ---
 
+```mermaid
+flowchart TD
+    A[Pull Request / Release] --> B[playwright-release-gate Action]
+    B --> C1[a11y.ts]
+    B --> C2[layout.ts]
+    B --> C3[links.ts]
+    B --> C4[seo.ts]
+    C1 & C2 & C3 & C4 --> D{All Checks Pass?}
+    D -- Yes --> E[Pass Gate · Allow Release]
+    D -- No --> F[Fail Gate · Exit Code 1]
+```
+
 ## Drop-In GitHub Action (`@v1`)
 
 ```yaml
@@ -95,15 +107,17 @@ action.yml         # Composite GitHub Action definition
 CHANGELOG.md       # Release history
 ```
 
-## LUNAYR Reference Stack
-
-| Repository | Purpose | Stack |
-|---|---|---|
-| [`playwright-release-gate`](https://github.com/lunayr-studio/playwright-release-gate) | Pre-deploy visual, SEO &amp; a11y CI gate | TypeScript, Playwright, GitHub Actions |
-| [`spring-nextjs-lockstep`](https://github.com/lunayr-studio/spring-nextjs-lockstep) | Contract-first SaaS with CI drift gate | Java 21, Spring Boot 3, Next.js 15 |
-| [`angular-spring-enterprise-starter`](https://github.com/lunayr-studio/angular-spring-enterprise-starter) | Enterprise B2B portals &amp; ERPs | Java 21, Spring Boot 3, Angular 19 |
-| [`async-llm-worker-kit`](https://github.com/lunayr-studio/async-llm-worker-kit) | Async AI workers with Pydantic fallbacks | Python, FastAPI, Redis |
-
 ## License
 
 MIT - [LUNAYR Studio](https://lunayr.fr)
+
+## Lunayr Studio Reference Stack
+
+Part of the open-source engineering portfolio maintained by [Lunayr Studio](https://lunayr.fr):
+
+| Repository | Stack | Focus |
+| :--- | :--- | :--- |
+| [`spring-nextjs-lockstep`](https://github.com/lunayr-studio/spring-nextjs-lockstep) | Java 21 · Spring Boot · Next.js · OpenAPI | Type-safe full-stack contract sync & drift prevention |
+| [`angular-spring-enterprise-starter`](https://github.com/lunayr-studio/angular-spring-enterprise-starter) | Java 21 · Spring Boot 3.4 · Angular | Enterprise patterns: RFC 7807 `ProblemDetail`, MDC correlation IDs, HTTP interceptors |
+| [`playwright-release-gate`](https://github.com/lunayr-studio/playwright-release-gate) | TypeScript · Playwright · GitHub Actions | Reusable CI release gate for `a11y`, `layout`, `links`, and `seo` |
+| [`async-llm-worker-kit`](https://github.com/lunayr-studio/async-llm-worker-kit) | Python · Async Worker · Docker | Queue-backed asynchronous LLM job processing with decoupled API & worker |
